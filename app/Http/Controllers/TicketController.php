@@ -520,7 +520,12 @@ class TicketController extends Controller
             }
         }*/
 
-        $result = TicketModel::deleteTicket($id);
+        $ticket = TicketModel::where('id', '=', $id)->where('workspace', '=', $ws->id)->first();
+        if (!$ticket) {
+            return back()->with('error', __('app.ticket_not_found'));
+        }
+
+        $result = TicketModel::deleteTicket($ticket->id);
         if ($result) {
             return redirect('/' . $workspace . '/ticket/list')->with('success', __('app.ticket_deleted'));
         } else {
